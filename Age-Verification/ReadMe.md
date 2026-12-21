@@ -1,15 +1,13 @@
-# Age Verification Using Zero-Knowledge Proofs
+# Age Verification with Zero-Knowledge Proofs
 
-## What is happening?
+## What's going on
 
-The circuit takes two inputs:
+A Circom circuit takes two inputs:
 
-- `age` – My actual age. This is private.
-- `minimumAge` – The minimum required age. This is public.
+- `age`: my actual age (private)
+- `minimumAge`: the required age (public)
 
-It then checks whether my age is greater than or equal to the required age.
-
-For example:
+It checks whether `age >= minimumAge`, and that's it.
 
 | Actual age | Required age | Result |
 |---|---|---|
@@ -17,50 +15,38 @@ For example:
 | 18 | 18 | Eligible |
 | 17 | 18 | Not eligible |
 
-The interesting part is that the circuit doesn't need to reveal my actual age to establish eligibility.
+## The circuit
 
-## A little about the circuit
+Built in Circom using `LessThan(8)` from circomlib. The logic:
 
-Used Circom to write the circuit and introduced a comparator using `LessThan(8)` from circomlib.
+1. Check if `age < minimumAge`
+2. Flip the result to get eligibility
+3. Force the eligibility output to equal `1`
 
-The logic is essentially:
+## Behind the scenes
 
-1. Check whether the supplied age is less than the minimum age.
-2. Reverse the result to determine eligibility.
-3. Enforce that the eligibility output must equal `1`.
+Proofs are generated with Groth16 via snarkjs. The flow:
 
-## What happens behind the scenes?
+`Circom circuit → R1CS → Witness → Proof → Verification`
 
-Groth16 proving system with snarkjs.
+Quick glossary:
 
-The general flow looks like this:
+- **R1CS:** the constraint system the circuit compiles into
+- **Witness:** the values that satisfy those constraints
+- **Proving key:** used to generate the proof
+- **Proof:** evidence the constraints were satisfied
+- **Verification key:** used to check the proof is valid
 
-`Circom Circuit → R1CS → Witness → Proof → Verification`
+My real age is used when generating the witness, but it never shows up in the public signals.
 
-A few concepts I encountered:
+## Big limitation
 
-- **R1CS:** The mathematical constraint system generated from the circuit.
-- **Witness:** The values that satisfy the circuit's constraints.
-- **Proving key:** Used to generate a cryptographic proof.
-- **Proof:** Evidence that the constraints were satisfied.
-- **Verification key:** Used to check whether the proof is valid.
+This is a learning experiment, not a real age check. The circuit only proves that *a number* meets the minimum. It can't prove that number is actually my age. A real system would need a signed identity or age credential feeding into it.
 
-The actual age is used during witness generation, but it isn't included in the public signals returned by this circuit.
-
-## One important limitation
-
-This is an educational experiment, not a production-ready age verification system.
-
-The circuit only proves that the supplied number meets the minimum age requirement. It doesn't verify whether that number represents someone's actual age.
-
-A real-world implementation would need an authenticated identity or age credential as well.
-
-## Tech Stack
+## Tech stack
 
 - [Circom](https://docs.circom.io/)
 - [circomlib](https://github.com/iden3/circomlib)
 - [snarkjs](https://github.com/iden3/snarkjs)
 - Groth16
-
----
 
