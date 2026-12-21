@@ -1,0 +1,8 @@
+node_modules/
+build/
+*.wtns
+*.zkey
+*.ptau
+proof.json
+public.json
+verification_key.json
